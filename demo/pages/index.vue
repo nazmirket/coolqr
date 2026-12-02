@@ -103,7 +103,7 @@ onBeforeUnmount(removeLogo)
 
 		<main class="wrap">
 			<div class="workbench">
-				<section class="sheet content" aria-labelledby="content-title">
+				<section class="content" aria-labelledby="content-title">
 					<header class="section-heading">
 						<h1 id="content-title">QR code generator</h1>
 						<button type="button" class="reset" @click="reset">
@@ -143,15 +143,17 @@ onBeforeUnmount(removeLogo)
 							><i></i>{{ statusLabels[status] }}</span
 						>
 					</header>
-					<div class="proof-stage">
+					<div class="proof-stage" :data-status="status">
 						<div class="proof-frame">
-							<img
-								v-if="preview"
-								:key="preview"
-								:src="preview"
-								:class="{ updating: status === 'updating' }"
-								alt="Generated QR code"
-							/>
+							<div v-if="preview" :key="preview" class="proof-symbol">
+								<img :src="preview" alt="Generated QR code" />
+								<svg class="proof-guides" aria-hidden="true" viewBox="0 0 100 100">
+									<path
+										d="M8 1H1v7m91-7h7v7m0 84v7h-7M8 99H1v-7"
+										vector-effect="non-scaling-stroke"
+									/>
+								</svg>
+							</div>
 							<div v-else class="preview-message">
 								<StudioIcon :name="status === 'error' ? 'image' : 'mark'" />
 								<p v-if="error" role="alert">{{ error }}</p>
@@ -183,7 +185,7 @@ onBeforeUnmount(removeLogo)
 					<p class="proof-note">Text and logos stay in your browser.</p>
 				</section>
 
-				<section class="sheet design" aria-labelledby="style-title">
+				<section class="design" aria-labelledby="style-title">
 					<header class="section-heading">
 						<h2 id="style-title">Design</h2>
 					</header>

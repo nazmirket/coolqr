@@ -1,15 +1,15 @@
 :root {
 	color-scheme: dark;
-	--page: #101114;
-	--sheet: #181a1f;
-	--inset: #121318;
-	--text: #eff1f5;
-	--muted: #acb3bf;
-	--line: #30343e;
-	--control-line: #505866;
-	--accent: #a8c7fa;
-	--accent-strong: #c5dbff;
-	--selected: #243146;
+	--page: #0e1211;
+	--sheet: #171e1b;
+	--inset: #101714;
+	--text: #f1f5ed;
+	--muted: #abb7ad;
+	--line: #314038;
+	--control-line: #596b60;
+	--accent: #c9fa68;
+	--accent-strong: #e4ffa9;
+	--selected: #243321;
 	--error: #ffaba7;
 	--mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 	font-family: 'Avenir Next', 'Trebuchet MS', sans-serif;
@@ -63,7 +63,9 @@ svg {
 }
 
 .studio {
-	background: radial-gradient(ellipse at 50% 0%, #191e29, transparent 32rem);
+	background:
+		radial-gradient(ellipse 66rem 46rem at 72% 0%, #294234, transparent),
+		linear-gradient(157deg, #162420 0%, var(--page) 46%);
 	min-height: 100vh;
 	padding-bottom: 30px;
 }
@@ -93,8 +95,8 @@ svg {
 	width: 32px;
 	height: 32px;
 	border-radius: 8px;
-	background: var(--selected);
-	color: var(--accent);
+	background: linear-gradient(145deg, var(--accent-strong), var(--accent));
+	color: var(--page);
 }
 .wordmark svg {
 	width: 21px;
@@ -123,9 +125,9 @@ svg {
 }
 
 .section-heading h1 {
-	font-size: clamp(1.45rem, 3vw, 1.85rem);
-	line-height: 1.15;
-	letter-spacing: -0.045em;
+	font-size: clamp(1.55rem, 3.4vw, 2.2rem);
+	line-height: 1.1;
+	letter-spacing: -0.055em;
 }
 
 .workbench {
@@ -136,12 +138,6 @@ svg {
 	align-items: start;
 	gap: 0 32px;
 	grid-template-rows: auto 1fr;
-}
-.proof {
-	background: var(--sheet);
-	border: 1px solid var(--line);
-	border-radius: 10px;
-	padding: clamp(17px, 3vw, 26px);
 }
 .content {
 	grid-area: content;
@@ -242,12 +238,23 @@ select {
 }
 
 .proof {
+	background:
+		linear-gradient(145deg, #233127, var(--sheet) 54%, #121916) padding-box,
+		linear-gradient(145deg, #63795a, var(--line) 52%, #3e5348) border-box;
+	border: 1px solid transparent;
+	border-radius: 12px;
+	padding: clamp(17px, 3vw, 24px);
+	box-shadow: 0 20px 44px #04090645;
 	scroll-margin-top: 14px;
 	grid-area: proof;
 	position: sticky;
 	top: 18px;
 	align-self: start;
 	min-width: 0;
+}
+.proof:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
 }
 .proof-heading {
 	display: flex;
@@ -270,7 +277,11 @@ select {
 	border-radius: 50%;
 }
 .status[data-status='ready'] i {
-	background: #9dd6b4;
+	background: var(--accent);
+	box-shadow: 0 0 9px #c9fa6860;
+}
+.status[data-status='updating'] i {
+	background: #e9c483;
 }
 .status[data-status='error'] i {
 	background: var(--error);
@@ -282,15 +293,29 @@ select {
 	padding: clamp(18px, 3vw, 31px);
 	border-radius: 8px;
 	background:
-		radial-gradient(circle, #353a43 0.75px, transparent 1px) 0 0 / 12px 12px,
-		var(--inset);
+		radial-gradient(circle, #83a58957 0.75px, transparent 1.2px) center / 14px 14px,
+		radial-gradient(ellipse at 60% 5%, #35513b, #192b22 60%, var(--inset));
 	border: 1px solid var(--line);
 }
 .proof-frame {
 	display: grid;
 	place-items: center;
-	width: min(100%, 280px);
+	width: min(100%, 264px);
 	aspect-ratio: 1;
+}
+.proof-symbol {
+	position: relative;
+	width: 100%;
+}
+.proof-guides {
+	position: absolute;
+	inset: -11px;
+	width: calc(100% + 22px);
+	height: calc(100% + 22px);
+	fill: none;
+	stroke: var(--accent);
+	stroke-width: 1.5;
+	pointer-events: none;
 }
 .proof-frame img,
 .preview-message {
@@ -301,8 +326,8 @@ select {
 .proof-frame img {
 	display: block;
 }
-.proof-frame img.updating {
-	opacity: 0.65;
+.proof-stage[data-status='updating'] .proof-symbol {
+	opacity: 0.55;
 }
 .preview-message {
 	display: grid;
@@ -344,7 +369,9 @@ select {
 	padding: 7px;
 	border: 0;
 	border-radius: 7px;
-	background: var(--accent);
+	background: linear-gradient(105deg, var(--accent-strong), var(--accent) 57%, #9fe27b)
+		0 / 145% 100%;
+	box-shadow: 0 4px 20px #b4f45825;
 	color: var(--page);
 	font-size: 14px;
 	font-weight: 800;
@@ -352,10 +379,11 @@ select {
 	text-decoration: none;
 }
 .download:hover {
-	background: var(--accent-strong);
+	background-position: 100% 0;
 }
 .download:disabled {
 	background: var(--line);
+	box-shadow: none;
 	color: var(--muted);
 	cursor: default;
 }
@@ -403,7 +431,7 @@ legend {
 }
 .choice:has(input:checked) {
 	border-color: var(--accent);
-	background: var(--selected);
+	background: linear-gradient(150deg, #35482e, var(--selected) 65%);
 	color: var(--accent-strong);
 	font-weight: 700;
 }
@@ -636,29 +664,62 @@ details[open] summary svg {
 @keyframes reveal {
 	from {
 		opacity: 0;
-		transform: translateY(5px);
+		transform: translateY(7px);
 	}
 	to {
 		opacity: 1;
 		transform: translateY(0);
 	}
 }
-@media (prefers-reduced-motion: no-preference) {
-	.workbench {
-		animation: reveal 240ms ease-out both;
+@keyframes symbol-in {
+	from {
+		opacity: 0.7;
+		transform: scale(0.985);
 	}
-	.proof-frame img,
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+@keyframes guides-in {
+	from {
+		opacity: 0;
+		transform: scale(1.07);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.content,
+	.design,
+	.proof {
+		animation: reveal 300ms ease-out backwards;
+	}
+	.design {
+		animation-delay: 45ms;
+	}
+	.proof {
+		animation-delay: 75ms;
+	}
+	.proof-symbol img {
+		animation: symbol-in 200ms ease-out;
+	}
+	.proof-guides {
+		animation: guides-in 350ms cubic-bezier(0.2, 0.75, 0.25, 1);
+	}
 	details[open] > .detail-body {
 		animation: reveal 150ms ease-out;
 	}
 	summary svg {
 		transition: transform 150ms ease;
 	}
-	.choice,
+	.choice {
+		transition: border-color 140ms ease;
+	}
 	.download {
-		transition:
-			background-color 140ms ease,
-			border-color 140ms ease;
+		transition: background-position 220ms ease;
 	}
 }
 
@@ -688,7 +749,7 @@ details[open] summary svg {
 	}
 	.proof-stage {
 		min-height: 0;
-		padding: 14px;
+		padding: 22px;
 	}
 	.proof-frame {
 		width: min(100%, 200px);

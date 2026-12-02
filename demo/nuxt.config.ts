@@ -32,7 +32,7 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'theme-color',
-					content: '#101114',
+					content: '#0e1211',
 				},
 				{
 					name: 'application-name',
