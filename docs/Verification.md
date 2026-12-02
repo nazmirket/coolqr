@@ -251,3 +251,27 @@ unconfirmed. No VM settings or application source files were changed.
 - A disposable OrbStack Compose project on loopback passed its health check.
   The home page, favicon, and social image returned 200; unknown pages and the
   former `/icon.png` returned 404.
+
+### 3.3.2 website rollout — 2026-12-02
+
+- Release source: `80e0d20493a2a07fe9295b42d4f865c39fc791dd`.
+  [Application CI](https://github.com/nazmirket/coolqr/actions/runs/46831026587)
+  passed. The source archive SHA-256 was
+  `c417e8b482c8fe924b381e9a142f2e185c0a69e529449f82df4c1800e21df6fd`.
+- The server built `coolqr-demo:80e0d20` (image ID
+  `sha256:f50e859452c258b62c4729909c91258aec469db6795ee564646b7b84a719b9a9`).
+  The isolated canary ran the previous image and then the candidate again;
+  both image IDs, health, and HTTP responses matched expectations.
+- At `2026-12-02T07:21:12Z`, the tested image was promoted to the existing
+  `coolqr` service. The container reported healthy and `/opt/coolqr/current`
+  and `.deploy-commit` matched the release. The home page, favicon, and social
+  image returned HTTP 200; an unknown page returned 404. The canary was removed.
+- On public HTTPS the editor recovered from empty input, generated a 512 px
+  Portfolio PNG, and fit desktop and 390 px mobile without horizontal overflow.
+  The PNG matched the canary byte for byte and ZBar decoded it to
+  `https://example.com/portfolio`.
+- Rollback image `coolqr-demo:5a13485` and the release directory
+  `/opt/coolqr/releases/5a13485` remain available. From that directory, run
+  `COOLQR_PORT=9491 COOLQR_IMAGE_TAG=5a13485 docker compose -p coolqr up -d --no-build --wait`,
+  verify the public page and PNG export, and restore `current` and `.deploy-commit`
+  to revision `5a134851ec18efe70d53c3f7093bc90389454dd1`.
