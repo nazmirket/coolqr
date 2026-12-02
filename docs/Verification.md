@@ -275,3 +275,22 @@ unconfirmed. No VM settings or application source files were changed.
   `COOLQR_PORT=9491 COOLQR_IMAGE_TAG=5a13485 docker compose -p coolqr up -d --no-build --wait`,
   verify the public page and PNG export, and restore `current` and `.deploy-commit`
   to revision `5a134851ec18efe70d53c3f7093bc90389454dd1`.
+
+### Lime theme rollout (2026-12-02)
+
+- Source: `780f49b9b34fc14116438466aa472aac1329a235`.
+  [Application CI](https://github.com/nazmirket/coolqr/actions/runs/46836478384)
+  passed. The source archive SHA-256 was
+  `ec8ae4a0ac1a5d98c8e4eba6a6613b38eaf131b767984748c3fce37cb50ab66e`.
+- The production host built `coolqr-demo:780f49b` (image ID
+  `sha256:a8214071a0c908c7a4be668f4e4c17a5a6c0023c6b8639659628e8a5c21c197b`).
+  The canary ran both the rollback and candidate images successfully.
+  The tested image was promoted at `2026-12-02T07:57:03Z`.
+- The public container was healthy, and the deployed favicon, social image,
+  and manifest matched the release files. Desktop and 390 px mobile checks
+  found no horizontal overflow. The preview honored reduced motion, and a
+  512 px Portfolio export matched the previously decoded PNG byte for byte.
+- Rollback is `coolqr-demo:80e0d20` from `/opt/coolqr/releases/80e0d20`.
+  Use `COOLQR_PORT=9491 COOLQR_IMAGE_TAG=80e0d20 docker compose -p coolqr up -d --no-build --wait`,
+  verify HTTPS and export, and restore `current` and `.deploy-commit` to
+  `80e0d20493a2a07fe9295b42d4f865c39fc791dd`.
