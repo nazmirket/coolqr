@@ -42,7 +42,7 @@ Install the published package from npm:
 npm install coolqr
 ```
 
-This guide describes the API in CoolQR 3.3.1. See the [changelog](Changelog.md) for release history.
+This guide describes the API in CoolQR 3.3.2. See the [changelog](Changelog.md) for release history.
 
 Use the named `encodeQR` and `renderQR` functions below. The package entry point is CommonJS with TypeScript declarations; bundlers can consume it in browser applications. `encodeQR` works in Node.js. `renderQR` needs a browser with Canvas 2D.
 

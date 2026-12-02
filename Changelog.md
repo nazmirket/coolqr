@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased
+## 3.3.2 — 2026-12-02
 
-- Redesigned the web builder with a responsive live preview, direct PNG export, and grouped design controls.
-- Migrated the demo to Nuxt 4, removed Tailwind and redundant tooling, and refreshed the development dependencies.
+- Redesigned the web generator with a compact dark layout, a live preview, and grouped controls.
+- Migrated the web app to Nuxt 4, removed Tailwind and redundant tooling, and refreshed the development dependencies.
 - Shared QR geometry and logo defaults across the encoder and renderer without changing the public API.
 
 ## 3.3.1 — 2026-10-20
