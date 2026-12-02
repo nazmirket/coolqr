@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Redesigned the web builder with a responsive live preview, direct PNG export, and grouped design controls.
+- Migrated the demo to Nuxt 4, removed Tailwind and redundant tooling, and refreshed the development dependencies.
+- Shared QR geometry and logo defaults across the encoder and renderer without changing the public API.
+
 ## 3.3.1 — 2026-10-20
 
 - Honor the selected dot silhouette and ink on timing and metadata modules instead

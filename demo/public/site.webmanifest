@@ -1,11 +1,11 @@
 {
-	"name": "CoolQR – QR Code Generator with Logo",
+	"name": "CoolQR",
 	"short_name": "CoolQR",
-	"description": "Create a QR code, add your logo, and download a PNG in your browser.",
+	"description": "Create and download QR codes in your browser with CoolQR.",
 	"start_url": "/",
 	"display": "standalone",
-	"background_color": "#f7f7f5",
-	"theme_color": "#17191d",
+	"background_color": "#101114",
+	"theme_color": "#101114",
 	"icons": [
 		{
 			"src": "/icon-192.png",

@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 
 const require = createRequire(import.meta.url)
@@ -10,8 +10,38 @@ if (!process.env.COOLQR_DECODER_PATH)
 	throw new Error('Set COOLQR_DECODER_PATH to a local jsQR 1.4.0 browser bundle')
 const { chromium } = require(process.env.COOLQR_PLAYWRIGHT_MODULE || 'playwright')
 const root = process.cwd()
-const source = name => fs.readFileSync(`${root}/dist/${name}.js`, 'utf8')
-const bundle = `const penalty={};((exports)=>{${source('encoder/penalty')}})(penalty);const encoder={};((exports,require)=>{${source('encoder/index')}})(encoder,()=>penalty);const logo={};((exports)=>{${source('logo')}})(logo);const renderer={};((exports,require)=>{${source('Render')}})(renderer,name=>name==='./logo'?logo:encoder);window.qr={...encoder,...renderer};`
+// Bundle the actual CommonJS entry point so the probe follows internal imports.
+const modules = new Map()
+function collectModule(path) {
+	if (modules.has(path)) return modules.get(path).id
+	const id = modules.size
+	const module = { id, source: fs.readFileSync(path, 'utf8') }
+	modules.set(path, module)
+	module.source = module.source.replace(
+		/\brequire\("(\.\.?\/[^"\n]+)"\)/g,
+		(_, specifier) => {
+			const target = require.resolve(resolve(dirname(path), specifier))
+			return `load(${collectModule(target)})`
+		},
+	)
+	return id
+}
+const entry = collectModule(join(root, 'dist/index.js'))
+const factories = [...modules.values()].map(
+	({ source }) => `(exports, load) => {${source}\n}`,
+)
+const bundle = `(() => {
+	const factories = [${factories.join(',')}];
+	const cache = [];
+	function load(id) {
+		if (!cache[id]) {
+			cache[id] = {};
+			factories[id](cache[id], load);
+		}
+		return cache[id];
+	}
+	window.qr = load(${entry});
+})();`
 ;(async () => {
 	const output = join(root, '.work', 'temp', 'check-rendering')
 	fs.mkdirSync(output, { recursive: true })

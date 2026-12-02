@@ -1,3 +1,4 @@
+import { alignmentCenters } from './geometry'
 import { penalty } from './penalty'
 
 /**
@@ -165,15 +166,9 @@ function utf8Bytes(value: string): Uint8Array {
 	for (let offset = 0; offset < value.length; offset++) {
 		let codePoint = value.charCodeAt(offset)
 		if (codePoint >= 0xd800 && codePoint <= 0xdbff) {
-			const next = value.charCodeAt(offset + 1)
-			if (next >= 0xdc00 && next <= 0xdfff) {
-				codePoint = 0x10000 + ((codePoint - 0xd800) << 10) + next - 0xdc00
-				offset++
-			} else {
-				codePoint = 0xfffd
-			}
-		} else if (codePoint >= 0xdc00 && codePoint <= 0xdfff) {
-			codePoint = 0xfffd
+			// encodeQR has already rejected unpaired surrogates.
+			const trail = value.charCodeAt(++offset)
+			codePoint = 0x10000 + ((codePoint - 0xd800) << 10) + trail - 0xdc00
 		}
 
 		if (codePoint <= 0x7f) result.push(codePoint)
@@ -197,14 +192,11 @@ function utf8Bytes(value: string): Uint8Array {
 	return Uint8Array.from(result)
 }
 
-function chooseMode(
-	data: string,
-	bytes: Uint8Array,
-): { mode: Mode; bytes: Uint8Array; eci: boolean } {
-	if (/^[0-9]*$/.test(data)) return { mode: 'numeric', bytes, eci: false }
+function chooseMode(data: string): Mode {
+	if (/^[0-9]*$/.test(data)) return 'numeric'
 	if ([...data].every(character => ALPHANUMERIC.includes(character)))
-		return { mode: 'alphanumeric', bytes, eci: false }
-	return { mode: 'byte', bytes, eci: [...bytes].some(value => value > 0x7f) }
+		return 'alphanumeric'
+	return 'byte'
 }
 
 function countBits(mode: Mode, version: number): number {
@@ -277,6 +269,10 @@ function appendPayload(
 	}
 }
 
+function dataCodewordCount(version: number, level: ErrorCorrectionLevel): number {
+	return TOTAL_CODEWORDS[version] - EC_CODEWORDS[version - 1][ECL_INDEX[level]]
+}
+
 function dataCodewords(
 	data: string,
 	mode: Mode,
@@ -285,9 +281,7 @@ function dataCodewords(
 	version: number,
 	level: ErrorCorrectionLevel,
 ): Uint8Array {
-	const totalDataBytes =
-		TOTAL_CODEWORDS[version] - EC_CODEWORDS[version - 1][ECL_INDEX[level]]
-	const capacity = totalDataBytes * 8
+	const capacity = dataCodewordCount(version, level) * 8
 	const buffer = new BitBuffer()
 	appendPayload(buffer, mode, data, bytes, eci, version)
 	if (buffer.length > capacity)
@@ -344,8 +338,7 @@ function interleave(
 ): Uint8Array {
 	const total = TOTAL_CODEWORDS[version]
 	const blockCount = EC_BLOCKS[version - 1][ECL_INDEX[level]]
-	const ecTotal = EC_CODEWORDS[version - 1][ECL_INDEX[level]]
-	const dataTotal = total - ecTotal
+	const dataTotal = dataCodewordCount(version, level)
 	const baseDataLength = Math.floor(dataTotal / blockCount)
 	const shortBlockCount = blockCount - (total % blockCount)
 	const ecLength = Math.floor(total / blockCount) - baseDataLength
@@ -370,17 +363,6 @@ function interleave(
 	for (let i = 0; i < ecLength; i++)
 		for (const block of ecBlocks) result[resultOffset++] = block[i]
 	return result
-}
-
-/** @internal Shared locator positions for encoding and styled rendering. */
-export function alignmentCoordinates(version: number, size: number): number[] {
-	if (version === 1) return []
-	const count = Math.floor(version / 7) + 2
-	const interval = size === 145 ? 26 : Math.ceil((size - 13) / (2 * count - 2)) * 2
-	const coordinates = [size - 7]
-	for (let i = 1; i < count - 1; i++) coordinates[i] = coordinates[i - 1] - interval
-	coordinates.push(6)
-	return coordinates.reverse()
 }
 
 function bchRemainder(value: number, polynomial: number): number {
@@ -466,26 +448,12 @@ function addFunctionPatterns(
 			setFunction(size, modules, functionModules, i, 6, i % 2 === 0 ? 1 : 0)
 	}
 
-	const alignment = alignmentCoordinates(version, size)
-	for (let rowIndex = 0; rowIndex < alignment.length; rowIndex++) {
-		for (let columnIndex = 0; columnIndex < alignment.length; columnIndex++) {
-			// Three corners are occupied by finder patterns. The remaining
-			// coordinates can include a timing-line center and intentionally
-			// replace that line in their 5x5 footprint.
-			if (
-				(rowIndex === 0 && columnIndex === 0) ||
-				(rowIndex === 0 && columnIndex === alignment.length - 1) ||
-				(rowIndex === alignment.length - 1 && columnIndex === 0)
-			)
-				continue
-			const row = alignment[rowIndex]
-			const column = alignment[columnIndex]
-			for (let r = -2; r <= 2; r++)
-				for (let c = -2; c <= 2; c++) {
-					const dark = Math.max(Math.abs(r), Math.abs(c)) === 2 || (r === 0 && c === 0)
-					setFunction(size, modules, functionModules, row + r, column + c, dark ? 1 : 0)
-				}
-		}
+	for (const { row, column } of alignmentCenters(version, size)) {
+		for (let r = -2; r <= 2; r++)
+			for (let c = -2; c <= 2; c++) {
+				const dark = Math.max(Math.abs(r), Math.abs(c)) === 2 || (r === 0 && c === 0)
+				setFunction(size, modules, functionModules, row + r, column + c, dark ? 1 : 0)
+			}
 	}
 
 	// Reserve format information, with mask 0 as the temporary value used while scoring masks.
@@ -653,12 +621,12 @@ export function encodeQR(data: string, options: EncodeOptions = {}): QRMatrix {
 		throw new RangeError('QR minVersion cannot exceed maxVersion')
 
 	const bytes = utf8Bytes(data)
-	const chosen = chooseMode(data, bytes)
+	const mode = chooseMode(data)
+	const eci = mode === 'byte' && bytes.some(value => value > 0x7f)
 	let version = 0
 	for (let candidate = minVersion; candidate <= maxVersion; candidate++) {
-		const capacity =
-			(TOTAL_CODEWORDS[candidate] - EC_CODEWORDS[candidate - 1][ECL_INDEX[level]]) * 8
-		if (bitLength(chosen.mode, data, bytes, chosen.eci, candidate) <= capacity) {
+		const capacity = dataCodewordCount(candidate, level) * 8
+		if (bitLength(mode, data, bytes, eci, candidate) <= capacity) {
 			version = candidate
 			break
 		}
@@ -667,7 +635,7 @@ export function encodeQR(data: string, options: EncodeOptions = {}): QRMatrix {
 		throw new RangeError('QR data does not fit within the requested version range')
 
 	const codewords = interleave(
-		dataCodewords(data, chosen.mode, bytes, chosen.eci, version, level),
+		dataCodewords(data, mode, bytes, eci, version, level),
 		version,
 		level,
 	)

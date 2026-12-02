@@ -7,13 +7,4 @@ module.exports = {
 	bracketSpacing: true,
 	bracketSameLine: false,
 	arrowParens: 'avoid',
-	htmlWhitespaceSensitivity: 'strict',
-	overrides: [
-		{
-			files: '**/*.hbs',
-			options: {
-				parser: 'html',
-			},
-		},
-	],
 }

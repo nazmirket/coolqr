@@ -1,6 +1,11 @@
 import { defineNuxtConfig } from 'nuxt/config'
 
+const title = 'CoolQR | QR code generator'
+const description = 'Create and download QR codes in your browser with CoolQR.'
+const imageAlt = 'CoolQR and a sample QR code'
+
 export default defineNuxtConfig({
+	srcDir: '.',
 	compatibilityDate: '2024-04-03',
 	devtools: { enabled: false },
 	app: {
@@ -8,7 +13,7 @@ export default defineNuxtConfig({
 			htmlAttrs: {
 				lang: 'en',
 			},
-			title: 'CoolQR – Custom QR Code Generator with Shapes and Logo',
+			title,
 			meta: [
 				{
 					charset: 'utf-8',
@@ -19,8 +24,7 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'description',
-					content:
-						'Create custom QR codes with connected shapes, color patterns, and your logo. Preview and download a crisp PNG privately in your browser.',
+					content: description,
 				},
 				{
 					name: 'robots',
@@ -28,7 +32,7 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'theme-color',
-					content: '#17191d',
+					content: '#101114',
 				},
 				{
 					name: 'application-name',
@@ -40,12 +44,11 @@ export default defineNuxtConfig({
 				},
 				{
 					property: 'og:title',
-					content: 'CoolQR – Custom QR Code Generator with Shapes and Logo',
+					content: title,
 				},
 				{
 					property: 'og:description',
-					content:
-						'Design a QR code with connected shapes, color patterns, and your logo. Preview and download privately in your browser.',
+					content: description,
 				},
 				{
 					property: 'og:url',
@@ -57,7 +60,7 @@ export default defineNuxtConfig({
 				},
 				{
 					property: 'og:image:alt',
-					content: 'CoolQR free QR code generator with logo',
+					content: imageAlt,
 				},
 				{
 					property: 'og:image:type',
@@ -77,12 +80,11 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'twitter:title',
-					content: 'CoolQR – Custom QR Code Generator with Shapes and Logo',
+					content: title,
 				},
 				{
 					name: 'twitter:description',
-					content:
-						'Design a QR code with connected shapes, color patterns, and your logo. Preview and download privately in your browser.',
+					content: description,
 				},
 				{
 					name: 'twitter:image',
@@ -90,7 +92,7 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'twitter:image:alt',
-					content: 'CoolQR free QR code generator with logo',
+					content: imageAlt,
 				},
 			],
 			link: [
@@ -132,24 +134,10 @@ export default defineNuxtConfig({
 						'@type': 'WebApplication',
 						name: 'CoolQR',
 						url: 'https://qr.mirket.dev/',
-						description:
-							'Create custom QR codes for links and messages with connected shapes, color patterns, a logo, and PNG download in your browser.',
+						description,
 						applicationCategory: 'UtilitiesApplication',
 						operatingSystem: 'Any',
 						isAccessibleForFree: true,
-						featureList: [
-							'Visual connected or individual module shape selection',
-							'Solid, gradient, and alternating color patterns',
-							'Custom colors and brand logo',
-							'Instant browser preview',
-							'PNG download',
-							'On-device rendering without uploads',
-						],
-						offers: {
-							'@type': 'Offer',
-							price: '0',
-							priceCurrency: 'USD',
-						},
 						sameAs: [
 							'https://github.com/nazmirket/coolqr',
 							'https://www.npmjs.com/package/coolqr',
@@ -159,15 +147,9 @@ export default defineNuxtConfig({
 			],
 		},
 	},
-	modules: ['@nuxtjs/tailwindcss'],
-
 	devServer: {
 		port: 9393,
 	},
 
 	ssr: true,
-
-	tailwindcss: {
-		configPath: 'tailwind.config.js',
-	},
 })

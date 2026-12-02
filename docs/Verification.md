@@ -98,6 +98,8 @@ These libraries were used only for verification and are not vendored.
 
 ### Visual evidence and limits
 
+[Original builder screenshot](images/preview.png) (historical design).
+
 [Before](images/rendering-review/before.png),
 [frozen contour specimen](images/rendering-review/contour-target.png), and
 [final catalog](images/rendering-review/catalog.png) were rendered from actual
@@ -227,3 +229,25 @@ pinned Node image and started the demo. The service bound only to
 container and network. Podman remained connected afterward. The earlier startup
 failure did not recur during this check. Its underlying cause remains
 unconfirmed. No VM settings or application source files were changed.
+
+## Demo redesign — 2026-12-02
+
+- Root verification passed all 18 tests and the public TypeScript consumer check.
+  The Nuxt 4 demo passed lint, typecheck, and production build. The npm dry run
+  listed 18 files, including the new internal geometry module.
+- BrowserOS neo verified the desktop layout at 1440 px and the mobile layout
+  at 390 px. No horizontal overflow at those widths or at 320 px. On mobile,
+  arrow keys changed the selected shape and the preview link moved keyboard focus
+  to the live preview.
+- Empty input and invalid contrast both blocked download, and valid settings
+  restored it. Selecting a logo forced error correction H; removing it restored
+  the previous selection. Deliberately completing an older PNG encoding after
+  a newer one did not replace the current preview or export.
+- ZBar decoded the 1024 px Portfolio preset, the 512 px logo export, and the
+  512 px export from the render-order test to their exact expected payloads.
+  The core refactor also matched 643 baseline comparisons and produced 42
+  byte-identical PNGs that decoded successfully. These are digital checks in one
+  browser engine and do not cover physical scanners, print, or other engines.
+- A disposable OrbStack Compose project on loopback passed its health check.
+  The home page, favicon, and social image returned 200; unknown pages and the
+  former `/icon.png` returned 404.

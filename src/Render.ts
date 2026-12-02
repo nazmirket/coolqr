@@ -1,4 +1,5 @@
-import { alignmentCoordinates, encodeQR } from './encoder'
+import { encodeQR } from './encoder'
+import { alignmentCenters, QUIET_ZONE } from './encoder/geometry'
 import { prepareLogo, validateLogo } from './logo'
 import type {
 	ColorPattern,
@@ -9,7 +10,6 @@ import type {
 	RenderOptions,
 } from './types'
 
-const QUIET_ZONE = 4
 const DEFAULT_SIZE = 512
 const LOGO_LOAD_TIMEOUT_MS = 15000
 const DOT_STYLES: readonly DotStyle[] = [
@@ -556,43 +556,30 @@ export async function renderQR(
 	)
 	// Alignment targets are continuous locator rings, styled like the finder eyes.
 	// Keep them separate from data contours, even in isolated-dot layouts.
-	const alignment = alignmentCoordinates(qr.version, qr.size)
-	const alignmentOrigins: { row: number; column: number }[] = []
+	const alignmentOrigins = alignmentCenters(qr.version, qr.size).map(
+		({ row, column }) => ({
+			row: row - 2,
+			column: column - 2,
+		}),
+	)
 	const alignmentModules = new Uint8Array(qr.modules.length)
-	for (let r = 0; r < alignment.length; r++) {
-		for (let c = 0; c < alignment.length; c++) {
-			if (
-				(r === 0 && c === 0) ||
-				(r === 0 && c === alignment.length - 1) ||
-				(c === 0 && r === alignment.length - 1)
-			)
-				continue
-			const row = alignment[r] - 2
-			const column = alignment[c] - 2
-			alignmentOrigins.push({ row, column })
-			for (let y = row; y < row + 5; y++)
-				for (let x = column; x < column + 5; x++) alignmentModules[y * qr.size + x] = 1
-		}
+	for (const { row, column } of alignmentOrigins) {
+		for (let y = row; y < row + 5; y++)
+			for (let x = column; x < column + 5; x++) alignmentModules[y * qr.size + x] = 1
 	}
-	const darkOutsideFinder = (row: number, column: number): boolean =>
-		row >= 0 &&
-		column >= 0 &&
-		row < qr.size &&
-		column < qr.size &&
-		qr.modules[row * qr.size + column] === 1 &&
-		!logo?.removed[row * qr.size + column] &&
-		!alignmentModules[row * qr.size + column] &&
-		!isFinder(row, column, qr.size)
+	const isVisibleDot = (row: number, column: number): boolean => {
+		if (row < 0 || column < 0 || row >= qr.size || column >= qr.size) return false
+		const offset = row * qr.size + column
+		return (
+			qr.modules[offset] === 1 &&
+			!logo?.removed[offset] &&
+			!alignmentModules[offset] &&
+			!isFinder(row, column, qr.size)
+		)
+	}
 	for (let row = 0; row < qr.size; row++) {
 		for (let column = 0; column < qr.size; column++) {
-			const offset = row * qr.size + column
-			if (
-				!qr.modules[offset] ||
-				logo?.removed[offset] ||
-				alignmentModules[offset] ||
-				isFinder(row, column, qr.size)
-			)
-				continue
+			if (!isVisibleDot(row, column)) continue
 			if (pattern === 'checker') {
 				// Larger ink blocks preserve the sense of a continuous cluster.
 				ctx.fillStyle =
@@ -605,10 +592,10 @@ export async function renderQR(
 			const width = edge(QUIET_ZONE + column + 1) - x
 			const height = edge(QUIET_ZONE + row + 1) - y
 			drawDataModule(ctx, x, y, width, height, dotStyle, dotLayout, {
-				top: darkOutsideFinder(row - 1, column),
-				right: darkOutsideFinder(row, column + 1),
-				bottom: darkOutsideFinder(row + 1, column),
-				left: darkOutsideFinder(row, column - 1),
+				top: isVisibleDot(row - 1, column),
+				right: isVisibleDot(row, column + 1),
+				bottom: isVisibleDot(row + 1, column),
+				left: isVisibleDot(row, column - 1),
 			})
 		}
 	}

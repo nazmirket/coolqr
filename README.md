@@ -8,8 +8,6 @@ Canvas 2D renderer into your own application.
 
 [Open the QR builder](https://qr.mirket.dev/) · [npm package](https://www.npmjs.com/package/coolqr) · [API reference](#api-reference) · [Report an issue](https://github.com/nazmirket/coolqr/issues)
 
-[![CoolQR builder with styling controls and a QR code preview](https://raw.githubusercontent.com/nazmirket/coolqr/master/docs/images/preview.png)](https://qr.mirket.dev/)
-
 ## Features
 
 - **No runtime dependencies:** the encoder and renderer are implemented in TypeScript.
@@ -21,10 +19,10 @@ Canvas 2D renderer into your own application.
 
 ## Use the builder
 
-1. Enter a URL, message, or other text. Try an example to explore a complete design.
-2. Choose whether dark modules connect into flowing contours or remain individual marks. Pick their silhouette, finder shapes, and ink pattern from the visual tiles, then tune the colors and gradient direction.
-3. Optionally upload a PNG, JPEG, WebP, or SVG logo. The logo is placed over data modules with high error correction; the builder does not upload the image.
-4. Choose the output size and error correction level, then download a PNG. Scan the exported image at the size and on the material where it will appear.
+1. Enter a URL or text in the generator, or pick an example to apply a complete design.
+2. Choose a palette in **Design**. Open **Shapes** to change the module shape, layout, and finder marks, or **Custom ink** to set individual colors and patterns.
+3. Use **Logo and error correction** to add a PNG, JPEG, WebP, or SVG up to 2 MiB. A logo automatically uses high error correction.
+4. Choose a 512, 1024, or 2048 px PNG in **Preview**, then select **Download PNG**. Scan the exported image at the size and on the material where it will appear.
 
 The builder runs QR generation in your browser. Its preview and logo stay on your device. The page makes ordinary requests to load the site itself; this is not a promise of offline operation. A QR code shares whatever text you put in it with anyone who scans it, so review its contents before publishing.
 
@@ -169,8 +167,7 @@ try {
 
 ## Develop and verify
 
-Use the local development guide to build the library, run the Nuxt demo, or
-validate the container in OrbStack. [Local development guide](https://github.com/nazmirket/coolqr/blob/master/docs/Development.md)
+See the [local development guide](https://github.com/nazmirket/coolqr/blob/master/docs/Development.md) to build the library, run the Nuxt demo, or validate the container in OrbStack.
 
 ## License
 

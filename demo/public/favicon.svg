@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="CoolQR">
-  <rect width="128" height="128" rx="26" fill="#17191d"/>
-  <g fill="none" stroke="#d8fb65" stroke-width="8">
+  <rect width="128" height="128" rx="26" fill="#243146"/>
+  <g fill="none" stroke="#a8c7fa" stroke-width="8">
     <rect x="18" y="18" width="32" height="32" rx="4"/>
     <rect x="78" y="18" width="32" height="32" rx="4"/>
     <rect x="18" y="78" width="32" height="32" rx="4"/>
   </g>
-  <g fill="#d8fb65">
+  <g fill="#a8c7fa">
     <rect x="29" y="29" width="10" height="10" rx="2"/>
     <rect x="89" y="29" width="10" height="10" rx="2"/>
     <rect x="29" y="89" width="10" height="10" rx="2"/>

@@ -1,5 +1,12 @@
 import type { QRMatrix } from './encoder'
+import { QUIET_ZONE } from './encoder/geometry'
 import type { QRLogo } from './types'
+
+const DEFAULT_LOGO_SCALE = 0.16
+
+function logoPadding(logo: QRLogo, canvasSize: number): number {
+	return logo.padding ?? Math.max(3, Math.round(canvasSize / 64))
+}
 
 export function validateLogo(logo: QRLogo, canvasSize: number): void {
 	if (
@@ -9,10 +16,10 @@ export function validateLogo(logo: QRLogo, canvasSize: number): void {
 		!logo.src.trim()
 	)
 		throw new RangeError('Logo source must be a nonempty URL')
-	const scale = logo.scale ?? 0.16
+	const scale = logo.scale ?? DEFAULT_LOGO_SCALE
 	if (!Number.isFinite(scale) || scale < 0.06 || scale > 0.2)
 		throw new RangeError('Logo scale must be between 0.06 and 0.2')
-	const padding = logo.padding ?? Math.max(3, Math.round(canvasSize / 64))
+	const padding = logoPadding(logo, canvasSize)
 	if (!Number.isFinite(padding) || padding < 0 || padding > canvasSize * 0.05)
 		throw new RangeError('Logo padding must be between 0 and 5% of canvas size')
 }
@@ -33,9 +40,10 @@ export function prepareLogo(
 	image: HTMLImageElement,
 	canvasSize: number,
 ): PreparedLogo {
-	const symbolPixels = edge(qr.size + 4) - edge(4)
-	const imageSide = symbolPixels * (logo.scale ?? 0.16)
-	const padding = logo.padding ?? Math.max(3, Math.round(canvasSize / 64))
+	const symbolEdge = (index: number) => edge(index + QUIET_ZONE)
+	const symbolPixels = symbolEdge(qr.size) - symbolEdge(0)
+	const imageSide = symbolPixels * (logo.scale ?? DEFAULT_LOGO_SCALE)
+	const padding = logoPadding(logo, canvasSize)
 	if (imageSide + padding * 2 > symbolPixels * 0.25)
 		throw new RangeError('Logo and padding cover too much of the QR symbol')
 	const fit = imageSide / Math.max(image.naturalWidth, image.naturalHeight)
@@ -56,7 +64,7 @@ export function prepareLogo(
 			sums[(y + 1) * stride + x + 1] = sums[y * stride + x + 1] + count
 		}
 	}
-	const minModule = Math.floor(canvasSize / (qr.size + 8))
+	const minModule = Math.floor(canvasSize / (qr.size + QUIET_ZONE * 2))
 	const columns = Math.ceil((raster.width + padding * 2 + 1) / minModule)
 	const rows = Math.ceil((raster.height + padding * 2 + 1) / minModule)
 	let best: { column: number; row: number; score: number } | undefined
@@ -80,29 +88,29 @@ export function prepareLogo(
 			'No safe logo area fits this QR code; reduce logo scale or padding',
 		)
 	const x = Math.round(
-		(edge(best.column + 4) + edge(best.column + columns + 4) - raster.width) / 2,
+		(symbolEdge(best.column) + symbolEdge(best.column + columns) - raster.width) / 2,
 	)
 	const y = Math.round(
-		(edge(best.row + 4) + edge(best.row + rows + 4) - raster.height) / 2,
+		(symbolEdge(best.row) + symbolEdge(best.row + rows) - raster.height) / 2,
 	)
 	const removed = new Uint8Array(qr.modules.length)
 	for (let row = best.row; row < best.row + rows; row++) {
 		for (let column = best.column; column < best.column + columns; column++) {
 			const left = Math.max(
 				0,
-				Math.min(raster.width, Math.floor(edge(column + 4) - x - padding)),
+				Math.min(raster.width, Math.floor(symbolEdge(column) - x - padding)),
 			)
 			const right = Math.max(
 				0,
-				Math.min(raster.width, Math.ceil(edge(column + 5) - x + padding)),
+				Math.min(raster.width, Math.ceil(symbolEdge(column + 1) - x + padding)),
 			)
 			const top = Math.max(
 				0,
-				Math.min(raster.height, Math.floor(edge(row + 4) - y - padding)),
+				Math.min(raster.height, Math.floor(symbolEdge(row) - y - padding)),
 			)
 			const bottom = Math.max(
 				0,
-				Math.min(raster.height, Math.ceil(edge(row + 5) - y + padding)),
+				Math.min(raster.height, Math.ceil(symbolEdge(row + 1) - y + padding)),
 			)
 			const occupied =
 				logo.background !== undefined

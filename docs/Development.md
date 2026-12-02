@@ -1,8 +1,10 @@
 # Local development
 
 Work from the repository root with Node.js 24 (`nvm use`) and pnpm 9.15.9. The
-Nuxt demo has its own lockfile. Its `file:..` dependency needs a freshly built
-library before the demo install.
+Nuxt 4 demo has its own lockfile. Its `file:..` dependency needs a freshly built
+library before the demo install. If a running demo still picks up an older local
+build after editing `src/`, rebuild the root and refresh the demo install with
+`corepack pnpm@9.15.9 --dir demo install --frozen-lockfile --force`.
 
 ```sh
 corepack pnpm@9.15.9 install --frozen-lockfile --ignore-scripts
@@ -14,7 +16,12 @@ npm pack --dry-run --ignore-scripts
 
 The root gate lints, builds, tests QR behavior, and checks a public TypeScript
 consumer. The demo gate lints, typechecks, and builds. For interactive work, run
-`corepack pnpm@9.15.9 --dir demo dev` after installing the demo.
+`corepack pnpm@9.15.9 --dir demo dev` after installing the demo, then open
+`http://localhost:9393/`.
+
+The builder lives in `demo/pages/index.vue`. Its styles are in
+`demo/assets/studio.css`, presets in `demo/utils/studio.ts`, and its client-side
+render and PNG lifecycle in `demo/composables/useQrPreview.ts`.
 
 Inspect the rendered user journey for UI changes and decoded output for renderer
 changes. Check the relevant failure boundary in either case. For a supplement to
