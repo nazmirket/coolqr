@@ -1,6 +1,5 @@
 # Dependencies and build outputs
 node_modules
-build
 dist
 .output
 .nuxt
@@ -8,10 +7,7 @@ dist
 .cache
 
 # Local development and logs
-dev
-logs
 *.log
-*.pxd
 
 # Editors and operating system
 .DS_Store

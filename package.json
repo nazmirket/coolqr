@@ -28,12 +28,12 @@
 	"scripts": {
 		"build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc",
 		"lint": "eslint .",
-		"test": "npm run build && node --test tests/*.test.cjs && npm run test:types",
-		"test:types": "tsc -p tests/tsconfig.json",
+		"test": "npm run build && node --test tests/*.test.cjs",
+		"test:demo": "node scripts/check-demo.mjs",
+		"test:render": "node scripts/check-rendering.mjs",
 		"verify": "npm run lint && npm test",
 		"prepack": "npm run build",
-		"prepublishOnly": "npm run verify",
-		"release": "npm publish"
+		"prepublishOnly": "npm run verify"
 	},
 	"keywords": [
 		"qr",
@@ -51,6 +51,8 @@
 		"eslint-plugin-n": "^18.6.0",
 		"eslint-plugin-prettier": "^5.5.7",
 		"globals": "^17.15.0",
+		"jsqr": "1.4.0",
+		"playwright-core": "1.66.0",
 		"prettier": "^3.10.1",
 		"typescript": "^6.0.3"
 	},

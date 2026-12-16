@@ -42,7 +42,7 @@ Install the published package from npm:
 npm install coolqr
 ```
 
-This guide describes the API in CoolQR 3.3.2. See the [changelog](Changelog.md) for release history.
+See the [changelog](https://github.com/nazmirket/coolqr/blob/master/Changelog.md) for version-specific changes.
 
 Use the named `encodeQR` and `renderQR` functions below. The package entry point is CommonJS with TypeScript declarations; bundlers can consume it in browser applications. `encodeQR` works in Node.js. `renderQR` needs a browser with Canvas 2D.
 
@@ -92,7 +92,7 @@ const canvas = await renderQR('https://example.com', {
 document.querySelector('#result')?.replaceChildren(canvas)
 ```
 
-Supplying `logo` automatically selects error correction level **H**. An explicit lower level is rejected. The image must be a data URL, blob URL, same-origin URL, or a remote URL that permits CORS. CoolQR rejects an image that fails to load and rejects a logo footprint that cannot fit without covering QR function patterns. Catch the error and ask the user to choose a smaller image or remove the logo; it will not silently produce an unbranded code. For an uploaded file, create a blob URL with `URL.createObjectURL(file)` and revoke it after the canvas is ready and no longer needed.
+Supplying `logo` automatically selects error correction level **H**. An explicit lower level is rejected. The image must be a data URL, blob URL, same-origin URL, or a remote URL that permits CORS. CoolQR rejects an image that fails to load and rejects a logo footprint that cannot fit without covering QR function patterns. For a placement error, reduce `logo.scale` or `logo.padding`, or remove the logo. Changing the source image resolution alone will not reduce the footprint. For an uploaded file, create a blob URL with `URL.createObjectURL(file)` and revoke it when rendering finishes, including on failure.
 
 By default, CoolQR removes only whole data modules intersecting the logo's visible pixels and padding, then draws the image without adding a white background. Transparent areas retain the QR background and any unaffected dots. Connected contours adapt to the cutout. Wide and tall logos retain their aspect ratio. A white background already present in an uploaded image remains part of that image; use a transparent PNG, WebP, or SVG for a shaped cutout. Set `logo.background` explicitly to opt into a rectangular badge.
 
@@ -136,7 +136,7 @@ Returns `Promise<HTMLCanvasElement>`. The renderer calls `encodeQR`, includes a 
 | `size` | `512` | Exact square canvas size, integer 64–4096 pixels; must fit at least two pixels per module including quiet zone |
 | `errorCorrectionLevel` | `'M'`, or `'H'` with logo | Error correction level; a logo requires `'H'` |
 | `foreground` | `'#111827'` | Opaque dark base color for modules and default finder color |
-| `accent` | — | Second opaque dark color for a non-solid pattern |
+| `accent` | `foreground` | Second opaque dark color for a non-solid pattern |
 | `background` | `'#ffffff'` | Opaque light CSS color |
 | `pattern` | `'solid'` | Module color treatment: `'solid'`, `'linear'`, `'radial'`, or `'checker'` |
 | `patternAngle` | `45` | Linear gradient angle in degrees from 0 to 360 |
@@ -165,18 +165,12 @@ try {
 }
 ```
 
-## Develop and verify
+## Contributing
 
-See the [local development guide](https://github.com/nazmirket/coolqr/blob/master/docs/Development.md) to build the library, run the Nuxt demo, or validate the container in OrbStack.
+The [development guide](https://github.com/nazmirket/coolqr/blob/master/docs/Development.md) covers the library, Nuxt demo, decoder checks, and container validation.
+
+Use [GitHub Issues](https://github.com/nazmirket/coolqr/issues) for bugs and feature proposals. For rendering problems, include a synthetic payload that reproduces the issue, render options, browser, and scanner behavior. Replace private text and logos before sharing.
 
 ## License
 
 [ISC](LICENSE).
-
-## Contributing
-
-Use [GitHub Issues](https://github.com/nazmirket/coolqr/issues) for bugs and feature proposals. For rendering problems, include the input text, render options, browser, and scanner behavior. Remove private data before sharing a reproduction.
-
-The contributor guide covers product boundaries and release rules. The
-verification log records previous product checks and deployment recovery steps.
-[Contributor guide](https://github.com/nazmirket/coolqr/blob/master/AGENTS.md) · [Verification log](https://github.com/nazmirket/coolqr/blob/master/docs/Verification.md)

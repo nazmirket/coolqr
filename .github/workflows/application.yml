@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: application-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -15,12 +19,14 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           package-manager-cache: false
       - run: corepack enable
-      - run: corepack pnpm@9.15.9 install --frozen-lockfile --ignore-scripts
-      - run: corepack pnpm@9.15.9 verify
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm verify
+      - run: pnpm exec playwright-core install --only-shell chromium
+      - run: pnpm test:render
       # The file:.. dependency must contain the freshly built library.
-      - run: corepack pnpm@9.15.9 --dir demo install --frozen-lockfile
-      - run: corepack pnpm@9.15.9 --dir demo verify
-      - run: npm pack --dry-run --ignore-scripts
+      - run: pnpm --dir demo install --frozen-lockfile
+      - run: pnpm --dir demo verify
+      - run: pnpm test:demo

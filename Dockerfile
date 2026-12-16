@@ -1,13 +1,9 @@
-FROM node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 AS build
-
-ENV PNPM_HOME=/pnpm
-ENV PATH=$PNPM_HOME:$PATH
+FROM node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 AS base
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
-
+FROM base AS build
 COPY package.json pnpm-lock.yaml tsconfig.json ./
-RUN pnpm install --frozen-lockfile
+RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
 
 COPY src ./src
 RUN pnpm build
@@ -16,12 +12,11 @@ COPY demo ./demo
 RUN pnpm --dir demo install --frozen-lockfile
 RUN pnpm --dir demo build
 
-FROM node:24-alpine@sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53 AS runtime
+FROM base AS runtime
 
 ENV HOST=0.0.0.0
 ENV NODE_ENV=production
 ENV PORT=3000
-WORKDIR /app
 
 COPY --from=build --chown=node:node /app/demo/.output ./.output
 

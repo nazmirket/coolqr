@@ -1,6 +1,5 @@
 import eslint from '@eslint/js'
 import typescriptEslint from '@typescript-eslint/eslint-plugin'
-import typescriptParser from '@typescript-eslint/parser'
 import prettierConfig from 'eslint-config-prettier/flat'
 import nodePlugin from 'eslint-plugin-n'
 import prettierPlugin from 'eslint-plugin-prettier'
@@ -8,17 +7,7 @@ import globals from 'globals'
 
 export default [
 	{
-		ignores: [
-			'node_modules/**',
-			'dist/**',
-			'demo/**',
-			'resources/**',
-			'public/**',
-			'.work/temp/**',
-			'.work/recover/**',
-			'.work/stashes/**',
-			'.work/routines/**',
-		],
+		ignores: ['dist/**', 'demo/**', '.work/**'],
 	},
 	eslint.configs.recommended,
 	...typescriptEslint.configs['flat/recommended'],
@@ -26,28 +15,25 @@ export default [
 	{
 		files: ['**/*.{js,cjs,mjs,ts}'],
 		languageOptions: {
-			ecmaVersion: 'latest',
-			sourceType: 'module',
-			parser: typescriptParser,
-			globals: {
-				...globals.browser,
-				...globals.es2022,
-				...globals.node,
-			},
+			globals: globals.node,
 		},
 		plugins: {
-			'@typescript-eslint': typescriptEslint,
-			n: nodePlugin,
 			prettier: prettierPlugin,
 		},
 		rules: {
 			'prettier/prettier': 'error',
-			'no-unused-vars': 'off',
-			'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-			'@typescript-eslint/no-explicit-any': 'off',
 			'no-console': 'error',
-			'arrow-parens': ['error', 'as-needed'],
 		},
+	},
+	{
+		files: [
+			'src/Render.ts',
+			'src/logo.ts',
+			'src/types.ts',
+			'tests/consumer.ts',
+			'scripts/check-{demo,rendering}.mjs',
+		],
+		languageOptions: { globals: globals.browser },
 	},
 	{
 		files: ['**/*.ts'],
@@ -56,17 +42,16 @@ export default [
 		},
 	},
 	{
+		files: ['scripts/**/*.mjs', 'tests/*.cjs'],
+		settings: { node: { version: '>=24.0.0' } },
+	},
+	{
 		files: ['tests/*.cjs'],
 		rules: {
 			'@typescript-eslint/no-require-imports': 'off',
-			'@typescript-eslint/no-var-requires': 'off',
+			// These tests require the compiled library, which is absent before build.
 			'n/no-missing-require': 'off',
-			'n/no-unsupported-features/node-builtins': 'off',
 		},
-	},
-	{
-		files: ['scripts/**/*.mjs'],
-		settings: { node: { version: '>=24.0.0' } },
 	},
 	prettierConfig,
 ]

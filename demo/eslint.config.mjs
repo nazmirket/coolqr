@@ -7,7 +7,7 @@ import globals from 'globals'
 
 export default [
 	{
-		ignores: ['.nuxt/**', '.output/**', 'node_modules/**'],
+		ignores: ['.nuxt/**', '.output/**'],
 	},
 	...tseslint.configs['flat/recommended'],
 	...vue.configs['flat/recommended'],
@@ -33,11 +33,8 @@ export default [
 			prettier: prettierPlugin,
 		},
 		rules: {
-			'prettier/prettier': ['error', {}, { usePrettierrc: true }],
-			'no-unused-vars': 'off',
-			'@typescript-eslint/no-unused-vars': 'error',
-			'no-console': 'warn',
-			'arrow-parens': ['error', 'as-needed'],
+			'prettier/prettier': 'error',
+			'no-console': 'error',
 			'vue/multi-word-component-names': 'off',
 		},
 	},

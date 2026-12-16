@@ -12,10 +12,8 @@
   of silently substituting squares. Style alignment targets with the selected
   finder ring, center, and colors while keeping their rings continuous.
 - Balance mixed finder frame/center proportions and strengthen horizontal capsule
-  strokes for dense styled codes without substituting the selected shapes.
-- Strengthen horizontal strokes only below six pixels per module to fix dense
-  codes without regressing larger outputs.
-- Add screenshot regression coverage and a full cross-style browser decoder sweep.
+  strokes below six pixels per module without changing larger outputs.
+- Add regression coverage for styled alignment targets and a cross-style browser decoder sweep.
 
 ## 3.3.0 — 2026-10-20
 

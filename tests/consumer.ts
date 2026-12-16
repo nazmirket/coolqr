@@ -4,7 +4,7 @@ import {
 	type QRMatrix,
 	type RenderOptions,
 	type DotStyle,
-} from '../dist/index'
+} from 'coolqr'
 
 const matrix: QRMatrix = encodeQR('https://example.com', { errorCorrectionLevel: 'Q' })
 const options: RenderOptions = {

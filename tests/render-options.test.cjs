@@ -172,7 +172,7 @@ test('styles timing and metadata dots while keeping alignment targets continuous
 	}
 })
 
-test('renders every creative pattern and shape family through the canvas API', async () => {
+test('uses a gradient only for linear and radial ink', async () => {
 	for (const pattern of ['solid', 'linear', 'radial', 'checker']) {
 		const canvas = await renderQR('https://example.com/coolqr', {
 			size: 320,
@@ -204,12 +204,16 @@ test('connected polygon families retain distinct silhouettes', async () => {
 	assert.equal(new Set(signatures).size, 3)
 })
 
-test('new styles support both layouts and reject invalid options before loading images', async () => {
+test('directional and curved styles support both layouts', async () => {
 	for (const dotStyle of ['squircle', 'leaf', 'horizontal', 'vertical'])
 		for (const dotLayout of ['connected', 'isolated']) {
 			const canvas = await renderQR('hello', { dotStyle, dotLayout })
 			assert.ok(canvas.context.filledPathPoints.length > 0)
 		}
+})
+
+test('invalid logo options fail before image loading; no image is needed without a logo', async t => {
+	t.mock.property(global, 'Image', undefined)
 	await assert.rejects(renderQR('hello', null), /options must be an object/)
 	await assert.rejects(
 		renderQR('hello', { logo: { src: 'unused', scale: NaN } }),
@@ -219,13 +223,15 @@ test('new styles support both layouts and reject invalid options before loading 
 		renderQR('hello', { logo: { src: 'unused', background: '' } }),
 		/Invalid QR color/,
 	)
-	const Image = global.Image
-	delete global.Image
-	try {
-		assert.ok(await renderQR('hello'))
-	} finally {
-		global.Image = Image
-	}
+	await assert.rejects(
+		renderQR('hello', { logo: { src: 'unused', padding: -1 } }),
+		/Logo padding/,
+	)
+	await assert.rejects(
+		renderQR('hello', { logo: { src: 'unused' }, errorCorrectionLevel: 'M' }),
+		/requires error correction level H/,
+	)
+	assert.ok(await renderQR('hello'))
 })
 
 test('rejects canvases too small to preserve styled module detail', async () => {
